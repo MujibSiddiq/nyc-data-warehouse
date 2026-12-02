@@ -1,3 +1,7 @@
+
+-- Collision location dimension
+-- Grain: one row per distinct collision location.
+
 WITH collision_data AS (
 
     SELECT *
@@ -5,37 +9,45 @@ WITH collision_data AS (
 
 ),
 
-location_dimension AS (
+location_attributes AS (
 
     SELECT DISTINCT
+        NULLIF(TRIM(zip_code), '') AS zip_code,
+        NULLIF(TRIM(on_street_name), '') AS on_street_name,
+        NULLIF(TRIM(off_street_name), '') AS nearest_cross_street,
+        NULLIF(TRIM(cross_street_name), '') AS off_street_address,
+        SAFE_CAST(latitude AS FLOAT64) AS latitude,
+        SAFE_CAST(longitude AS FLOAT64) AS longitude
+    FROM collision_data
 
+),
+
+dim_collision_location AS (
+
+    SELECT
         FARM_FINGERPRINT(
             TO_JSON_STRING(
                 STRUCT(
-                    borough,
                     zip_code,
-                    latitude,
-                    longitude,
                     on_street_name,
-                    cross_street_name,
-                    off_street_name
+                    nearest_cross_street,
+                    off_street_address,
+                    latitude,
+                    longitude
                 )
             )
         ) AS location_key,
 
-        UPPER(TRIM(borough)) AS borough,
-        TRIM(zip_code) AS zip_code,
+        zip_code,
+        on_street_name,
+        nearest_cross_street,
+        off_street_address,
+        latitude,
+        longitude
 
-        SAFE_CAST(latitude AS FLOAT64) AS latitude,
-        SAFE_CAST(longitude AS FLOAT64) AS longitude,
-
-        TRIM(on_street_name) AS on_street_name,
-        TRIM(cross_street_name) AS cross_street_name,
-        TRIM(off_street_name) AS off_street_name
-
-    FROM collision_data
+    FROM location_attributes
 
 )
 
 SELECT *
-FROM location_dimension
+FROM dim_collision_location
