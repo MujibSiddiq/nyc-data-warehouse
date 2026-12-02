@@ -1,0 +1,92 @@
+{{ config(materialized='table') }}
+
+WITH collision_data AS (
+
+    SELECT *
+    FROM {{ ref('stg_motor_vehicle_collisions') }}
+
+),
+
+collision_keys AS (
+
+    SELECT
+
+        collision_id,
+        crash_date,
+        crash_time,
+
+        FARM_FINGERPRINT(
+            TO_JSON_STRING(
+                STRUCT(
+                    borough,
+                    zip_code,
+                    latitude,
+                    longitude,
+                    on_street_name,
+                    cross_street_name,
+                    off_street_name
+                )
+            )
+        ) AS location_key,
+
+        FARM_FINGERPRINT(
+            TO_JSON_STRING(
+                STRUCT(
+                    contributing_factor_1,
+                    contributing_factor_2,
+                    vehicle_type_1,
+                    vehicle_type_2,
+                    persons_injured,
+                    persons_killed,
+                    pedestrians_injured,
+                    pedestrians_killed,
+                    cyclist_injured,
+                    cyclist_killed,
+                    motorist_injured,
+                    motorist_killed
+                )
+            )
+        ) AS collision_details_key,
+
+        persons_injured,
+        persons_killed,
+        pedestrians_injured,
+        pedestrians_killed,
+        cyclist_injured,
+        cyclist_killed,
+        motorist_injured,
+        motorist_killed
+
+    FROM collision_data
+
+)
+
+SELECT
+
+    c.collision_id,
+    COALESCE(d.date_key, -1) AS date_key,
+    c.location_key,
+    c.collision_details_key,
+
+    c.crash_date,
+    c.crash_time,
+
+    c.persons_injured,
+    c.persons_killed,
+    c.pedestrians_injured,
+    c.pedestrians_killed,
+    c.cyclist_injured,
+    c.cyclist_killed,
+    c.motorist_injured,
+    c.motorist_killed
+
+FROM collision_keys c
+
+LEFT JOIN {{ ref('dim_date') }} d
+    ON c.crash_date = d.full_date
+
+LEFT JOIN {{ ref('dim_collision_location') }} l
+    ON c.location_key = l.location_key
+
+LEFT JOIN {{ ref('dim_collision_details') }} cd
+    ON c.collision_details_key = cd.collision_details_key
