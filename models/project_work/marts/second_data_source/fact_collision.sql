@@ -18,13 +18,12 @@ collision_keys AS (
         FARM_FINGERPRINT(
             TO_JSON_STRING(
                 STRUCT(
-                    borough,
-                    zip_code,
-                    latitude,
-                    longitude,
-                    on_street_name,
-                    cross_street_name,
-                    off_street_name
+                    NULLIF(TRIM(zip_code), '') AS zip_code,
+                    NULLIF(TRIM(on_street_name), '') AS on_street_name,
+                    NULLIF(TRIM(off_street_name), '') AS nearest_cross_street,
+                    NULLIF(TRIM(cross_street_name), '') AS off_street_address,
+                    SAFE_CAST(latitude AS FLOAT64) AS latitude,
+                    SAFE_CAST(longitude AS FLOAT64) AS longitude
                 )
             )
         ) AS location_key,
@@ -32,10 +31,10 @@ collision_keys AS (
         FARM_FINGERPRINT(
             TO_JSON_STRING(
                 STRUCT(
-                    contributing_factor_1,
-                    contributing_factor_2,
-                    vehicle_type_1,
-                    vehicle_type_2,
+                    NULLIF(TRIM(contributing_factor_1), '') AS contributing_factor_1,
+                    NULLIF(TRIM(contributing_factor_2), '') AS contributing_factor_2,
+                    NULLIF(TRIM(vehicle_type_1), '') AS vehicle_type_1,
+                    NULLIF(TRIM(vehicle_type_2), '') AS vehicle_type_2,
                     persons_injured,
                     persons_killed,
                     pedestrians_injured,
