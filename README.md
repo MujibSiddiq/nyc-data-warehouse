@@ -1,15 +1,35 @@
-Welcome to your new dbt project!
+# NYC Data Warehouse – CIS 9440
 
-### Using the starter project
+## Project Overview
 
-Try running the following commands:
-- dbt run
-- dbt test
+This project uses two NYC Open Data sources to explore patterns in transportation-related service requests and motor vehicle collisions across New York City.
 
+**Data Sources:**
+- NYC 311 Service Requests (DOT)
+- NYC Motor Vehicle Collisions – Crashes
 
-### Resources:
-- Learn more about dbt [in the docs](https://docs.getdbt.com/docs/introduction)
-- Check out [Discourse](https://discourse.getdbt.com/) for commonly asked questions and answers
-- Join the [dbt community](https://getdbt.com/community) to learn from other analytics engineers
-- Find [dbt events](https://events.getdbt.com) near you
-- Check out [the blog](https://blog.getdbt.com/) for the latest news on dbt's development and best practices
+## Technologies Used
+- Google BigQuery
+- dbt
+- Python
+- GitHub
+- NYC Open Data
+
+## Project Structure
+
+The project follows an ELT workflow consisting of three layers:
+
+- **Raw:** Original source data loaded into BigQuery.
+- **Staging:** Data preparation and standardization using dbt.
+- **Warehouse:** Dimensional models organized for analysis.
+
+The dbt models are organized under `models/project_work/`, with separate folders for staging, conformed dimensions, and source-specific models.
+
+## Repository Information
+
+**Milestone 4 Branch:** `MujibSiddiq-patch-1`
+
+[View GitHub Repository](https://github.com/MujibSiddiq/nyc-data-warehouse/tree/MujibSiddiq-patch-1)
+
+## Project Purpose
+The warehouse provides a foundation for comparing DOT service requests and motor vehicle collisions across NYC boroughs and over time.
