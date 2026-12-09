@@ -29,18 +29,6 @@ request_keys AS (
         FARM_FINGERPRINT(
             TO_JSON_STRING(
                 STRUCT(
-                    agency,
-                    agency_name,
-                    complaint_type,
-                    descriptor,
-                    location_type
-                )
-            )
-        ) AS problem_key,
-
-        FARM_FINGERPRINT(
-            TO_JSON_STRING(
-                STRUCT(
                     CASE
                         WHEN borough IS NULL
                             OR TRIM(borough) = ''
@@ -59,7 +47,7 @@ request_keys AS (
 SELECT
     r.request_id,
     COALESCE(d.date_key, -1) AS date_key,
-    r.problem_key,
+    COALESCE(p.problem_key, -1) AS problem_key,
     COALESCE(b.borough_key, -1) AS borough_key,
 
     r.created_at,
@@ -82,7 +70,8 @@ LEFT JOIN {{ ref('dim_date') }} d
     ON DATE(r.created_at) = d.full_date
 
 LEFT JOIN {{ ref('dim_311_problem') }} p
-    ON r.problem_key = p.problem_key
+    ON TRIM(r.complaint_type) = p.problem_name
+    AND TRIM(r.descriptor) = p.problem_detail
 
 LEFT JOIN {{ ref('dim_borough') }} b
     ON r.borough_key = b.borough_key
