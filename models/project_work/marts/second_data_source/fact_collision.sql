@@ -1,3 +1,4 @@
+
 {{ config(materialized='table') }}
 
 WITH collision_data AS (
@@ -10,7 +11,6 @@ WITH collision_data AS (
 collision_keys AS (
 
     SELECT
-
         collision_id,
         crash_date,
         crash_time,
@@ -48,6 +48,20 @@ collision_keys AS (
             )
         ) AS collision_details_key,
 
+        FARM_FINGERPRINT(
+            TO_JSON_STRING(
+                STRUCT(
+                    CASE
+                        WHEN borough IS NULL
+                            OR TRIM(borough) = ''
+                            OR UPPER(TRIM(borough)) = 'UNSPECIFIED'
+                        THEN 'UNKNOWN'
+                        ELSE UPPER(TRIM(borough))
+                    END AS borough_name
+                )
+            )
+        ) AS borough_key,
+
         persons_injured,
         persons_killed,
         pedestrians_injured,
@@ -62,11 +76,11 @@ collision_keys AS (
 )
 
 SELECT
-
     c.collision_id,
     COALESCE(d.date_key, -1) AS date_key,
     c.location_key,
     c.collision_details_key,
+    COALESCE(b.borough_key, -1) AS borough_key,
 
     c.crash_date,
     c.crash_time,
@@ -90,3 +104,6 @@ LEFT JOIN {{ ref('dim_collision_location') }} l
 
 LEFT JOIN {{ ref('dim_collision_details') }} cd
     ON c.collision_details_key = cd.collision_details_key
+
+LEFT JOIN {{ ref('dim_borough') }} b
+    ON c.borough_key = b.borough_key
