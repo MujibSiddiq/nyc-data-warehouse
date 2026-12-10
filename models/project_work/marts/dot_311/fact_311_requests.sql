@@ -1,15 +1,11 @@
-
 {{ config(materialized='table') }}
 
 WITH request_data AS (
-
     SELECT *
     FROM {{ ref('stg_311_requests') }}
-
 ),
 
 request_keys AS (
-
     SELECT
         request_id,
         created_at,
@@ -25,23 +21,18 @@ request_keys AS (
         status,
         latitude,
         longitude,
-
         FARM_FINGERPRINT(
             TO_JSON_STRING(
                 STRUCT(
-                    CASE
-                        WHEN borough IS NULL
-                            OR TRIM(borough) = ''
-                            OR UPPER(TRIM(borough)) = 'UNSPECIFIED'
-                        THEN 'UNKNOWN'
-                        ELSE UPPER(TRIM(borough))
-                    END AS borough_name
+                    agency,
+                    agency_name,
+                    complaint_type,
+                    descriptor,
+                    location_type
                 )
             )
-        ) AS borough_key
-
+        ) AS problem_key
     FROM request_data
-
 )
 
 SELECT
@@ -49,7 +40,6 @@ SELECT
     COALESCE(d.date_key, -1) AS date_key,
     COALESCE(p.problem_key, -1) AS problem_key,
     COALESCE(b.borough_key, -1) AS borough_key,
-
     r.created_at,
     r.closed_at,
     r.agency,
@@ -70,8 +60,7 @@ LEFT JOIN {{ ref('dim_date') }} d
     ON DATE(r.created_at) = d.full_date
 
 LEFT JOIN {{ ref('dim_311_problem') }} p
-    ON TRIM(r.complaint_type) = p.problem_name
-    AND TRIM(r.descriptor) = p.problem_detail
+    ON r.problem_key = p.problem_key
 
 LEFT JOIN {{ ref('dim_borough') }} b
-    ON r.borough_key = b.borough_key
+    ON UPPER(TRIM(r.borough)) = b.borough_name

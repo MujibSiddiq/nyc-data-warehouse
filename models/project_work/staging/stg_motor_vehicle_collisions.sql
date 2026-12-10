@@ -6,9 +6,16 @@ WITH source_data AS (
 )
 
 SELECT
-    SAFE_CAST(collision_id AS INT64) AS collision_id,
-    SAFE_CAST(crash_date AS DATE) AS crash_date,
-    SAFE_CAST(crash_time AS TIME) AS crash_time,
+    CAST(collision_id AS STRING) AS collision_id,
+
+    SAFE_CAST(
+        SUBSTR(CAST(crash_date AS STRING), 1, 10) AS DATE
+    ) AS crash_date,
+
+    SAFE.PARSE_TIME(
+        '%H:%M',
+        CAST(crash_time AS STRING)
+    ) AS crash_time,
 
     UPPER(TRIM(borough)) AS borough,
     TRIM(zip_code) AS zip_code,
